@@ -59,3 +59,11 @@ test('investor strategies: new boxes check the right fields and round-trip in th
   const back = fromP(toP(c));
   assert.equal(back.capMax, 50e9); assert.equal(back.pegMax, 1);
 });
+
+test('Housing theme spans homebuilders, home improvement, lenders, residential REITs and building materials', async () => {
+  const { THEMES } = await import('../shared/criteria.js');
+  const h = THEMES.find((t) => t.id === 'housing');
+  for (const industry of ['Residential Construction', 'Home Improvement', 'Financial - Mortgages', 'REIT - Residential', 'Construction Materials'])
+    assert.ok(h.match({ industry }), industry);
+  for (const industry of ['REIT - Office', 'Software - Application', 'REIT - Mortgage']) assert.ok(!h.match({ industry }), industry);
+});

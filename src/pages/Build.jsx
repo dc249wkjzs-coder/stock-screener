@@ -100,9 +100,10 @@ export default function Build() {
           <div className="flex flex-wrap gap-1.5">
             {THEMES.map((t) => {
               const on = c.themes.includes(t.id)
-              return <Chip key={t.id} on={on} onClick={() => set({ themes: on ? c.themes.filter((x) => x !== t.id) : [...c.themes, t.id] })}>{t.label}</Chip>
+              return <span key={t.id} title={t.hint}><Chip on={on} onClick={() => set({ themes: on ? c.themes.filter((x) => x !== t.id) : [...c.themes, t.id] })}>{t.label}</Chip></span>
             })}
           </div>
+          {THEMES.filter((t) => t.hint && c.themes.includes(t.id)).map((t) => <p key={t.id} className="text-[12px] text-muted mt-2"><b>{t.label}:</b> {t.hint}</p>)}
         </section>
 
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">

@@ -54,7 +54,7 @@ test('calendar: only covered symbols, US medium/high events, rating changes, ins
     insiders: [{ symbol: 'NVDA', transactionType: 'S-Sale', securitiesTransacted: 1000, price: 150, filingDate: '2026-11-23' },
       { symbol: 'NVDA', transactionType: 'P-Purchase', securitiesTransacted: 100, price: 150, filingDate: '2026-11-23' },
       { symbol: 'NVDA', transactionType: 'M-Exempt', securitiesTransacted: 1e6, price: 1, filingDate: '2026-11-23' }],
-  }, covered);
+  }, covered, null, new Date('2026-11-25T12:00:00Z'));
   assert.deepEqual(c.earnings.map((e) => e.symbol), ['DELL']);
   assert.equal(c.economy.length, 1); assert.equal(c.economy[0].at, '2026-11-25T13:30:00Z');
   assert.equal(c.ratings.length, 1); assert.equal(c.ratings[0].action, 'up');

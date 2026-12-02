@@ -47,7 +47,7 @@ FMP Starter API ──► Supabase Edge Function `screener-sync` (run by pg_cron
 - `supabase/functions/stock-news/` – live quote + FMP stock news for one symbol, called by the stock page
   (`verify_jwt: true` and it also checks the caller is a signed-in user, so the public key alone can't use it).
 - `supabase/schema.sql` – tables, RLS, helper functions. `supabase/jobs.sql` – schedules.
-- `shared/criteria.js` – the screen: industry THEMES, BLANK criteria, built-in PRESETS ("Quick start") and STRATEGIES
+- `shared/criteria.js` – the screen: industry THEMES (incl. Housing, 2026-12-02: industries Residential Construction, Home Improvement, Furnishings, Financial - Mortgages, REIT - Residential, Paper/Lumber, Construction Materials; themes may carry a `hint` shown under the chips), BLANK criteria, built-in PRESETS ("Quick start") and STRATEGIES
   ("Investor strategies": Magic Formula, Dividend grower, Buffett-style, Peter Lynch, Fallen quality, Cash machines, Low
   volatility, AI winners, Momentum, Small-cap growth, Financially strong; boxes added for them: roicMin (metrics.roicMedian,
   loaded as `roic:metrics->roicMedian`), magicTop, payoutMax, capMax, chg1yMin, dropMax, piotroskiMin, altmanMin, coverMin

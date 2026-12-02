@@ -19,7 +19,10 @@ export const THEMES = [
   { id: 'energy', label: 'Energy', match: SECTOR('Energy') },
   { id: 'utilities', label: 'Utilities', match: SECTOR('Utilities') },
   { id: 'materials', label: 'Materials', match: SECTOR('Basic Materials') },
-  { id: 'realestate', label: 'Real estate', match: SECTOR('Real Estate') },
+  { id: 'realestate', label: 'Real estate', hint: 'Property owners and lenders (REITs: shops, offices, warehouses, apartments, towers, hotels), mortgage REITs, brokers and developers. Homebuilders are under Housing.', match: SECTOR('Real Estate') },
+  // Housing cuts across sectors: homebuilders, home improvement and furnishings sit in Consumer Cyclical, lenders in
+  // Financial Services, lumber and building products in Basic Materials; only residential REITs are in Real Estate.
+  { id: 'housing', label: 'Housing', hint: 'Homebuilders, home improvement stores, furniture and appliances, mortgage lenders, apartment and rental-home REITs, lumber and building materials.', match: INDUSTRY(/^(Residential Construction|Home Improvement|Furnishings, Fixtures & Appliances|Financial - Mortgages|REIT - Residential|Paper, Lumber & Forest Products|Construction Materials)$/) },
 ];
 
 export const BLANK = {
