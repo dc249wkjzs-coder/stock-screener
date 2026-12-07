@@ -134,7 +134,13 @@ export const optionLabel = (key, v) => {
 };
 
 // One check per active criterion: { key, label, ok, why }. Missing data counts as not matching.
-export function checks(s, c) {
+// Boxes compare the numbers as the site shows them (PEG to 2 decimals, P/E and debt to 1, percentages to 0.1%),
+// so a stock never fails a box on a value that displays as passing (e.g. PEG 2.004 shown as 2.00 vs "PEG ≤ 2").
+const r = (v, d) => (v == null || !Number.isFinite(v) ? v : Math.round(v * 10 ** d) / 10 ** d);
+const shown = (s) => ({ ...s, peg: r(s.peg, 2), forwardPE: r(s.forwardPE, 1), netDebtToEbitda: r(s.netDebtToEbitda, 1),
+  epsGrowth: r(s.epsGrowth, 3), ebitdaMargin: r(s.ebitdaMargin, 3), revenueGrowth: r(s.revenueGrowth, 3), beta: r(s.beta, 2) });
+export function checks(raw, c) {
+  const s = shown(raw);
   const C = { ...BLANK, ...c };
   const out = [];
   const add = (key, label, ok, why) => out.push({ key, label, ok: !!ok, why });

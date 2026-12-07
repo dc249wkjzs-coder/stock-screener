@@ -52,10 +52,31 @@ const PATTERNS = [
   [/^Leveraged or inverse funds \((.+)\): built for single days; held longer they can lose money even when the market ends flat\.$/, (m) => `레버리지·인버스 펀드(${m[1]}): 하루 단위용; 오래 보유하면 시장이 제자리여도 손실이 날 수 있습니다.`],
   [/^(\S+) in one sector \((.+)\): a slump in that sector hits most of the portfolio\.$/, (m) => `한 섹터(${deep(m[2]) ?? m[2]})에 ${m[1]}: 그 섹터가 부진하면 포트폴리오 대부분이 타격을 받습니다.`],
   [/^(\S+) is (\S+) of the portfolio on its own\.$/, (m) => `${m[1]} 하나가 포트폴리오의 ${m[2]}입니다.`],
+  [/^Passes (the .+ screen|your ".+" screen|your screen)$/, (m) => `${screenKo(m[1])} 통과`],
+  [/^Misses (the .+ screen|your ".+" screen|your screen): (.+)$/, (m) => `${screenKo(m[1])} 불충족: ${m[2].split(', ').map((x) => deep(x) ?? x).join(', ')}`],
+  [/^(Passes every box of|Misses at least one box of) (.+) \(the screen last set in the Stock finder\)\. This is separate from the Buy \/ Hold \/ Sell call, which reads price and timing only\.$/,
+    (m) => `${screenKo(m[2])}(종목 찾기에서 마지막으로 설정한 조건)의 ${m[1].startsWith('Passes') ? '모든 상자를 통과합니다' : '상자 중 하나 이상을 충족하지 못합니다'}. 가격과 타이밍만 보는 매수 / 보유 / 매도 판단과는 별개입니다.`],
+  [new RegExp(`^${TICK} is the other share class of ${TICK}: same company, different voting rights \\(the share price can differ too\\)\\. The data provider lists only \\S+, so this page shows \\S+\\.$`),
+    (m) => `${m[1]}은(는) ${m[2]}의 다른 주식 종류입니다: 같은 회사, 다른 의결권(주가도 다를 수 있음). 데이터 제공업체가 ${m[2]}만 제공하므로 이 페이지는 ${m[2]}을(를) 보여줍니다.`],
+  [/^(\S+) \((.*)\) has dropped out of the data provider's stock list$/, (m) => `${m[1]} (${m[2]})은(는) 데이터 제공업체의 종목 목록에서 빠졌습니다`],
+  [/^It was last updated (.+)\. This usually means it was delisted, merged, fell below \$500M, or the provider now lists a different share class\. It is listed on Data status\.$/,
+    (m) => `마지막 업데이트: ${m[1]}. 보통 상장폐지, 합병, $500M 미만으로 하락, 또는 제공업체가 다른 주식 종류를 제공하게 된 경우입니다. 데이터 상태에 표시됩니다.`],
+  [/^(\S+) failed to load$/, (m) => `${m[1]}을(를) 불러오지 못했습니다`],
+  [/^The last data download for (\S+) failed \((.*)\)\. It is listed on Data status and will be retried automatically\.$/s,
+    (m) => `${m[1]}의 마지막 데이터 다운로드가 실패했습니다 (${m[2]}). 데이터 상태에 표시되며 자동으로 다시 시도합니다.`],
+  [/^(\S+) is in the stock list but has no figures yet$/, (m) => `${m[1]}은(는) 종목 목록에 있지만 아직 수치가 없습니다`],
   [/^Delete the preset "(.+)"\?$/, (m) => `"${m[1]}" 프리셋을 삭제할까요?`],
   [/^(.+): moat set to (\d+)$/, (m) => `${m[1]}: 해자를 ${m[2]}점으로 설정`],
   [/^(.+): back to the calculated moat score$/, (m) => `${m[1]}: 계산된 해자 점수로 되돌림`],
 ]
+// "the Quality compounder screen" / 'your "My mandate" screen' / "your screen" → Korean
+function screenKo(x) {
+  let m = x.match(/^the (.+) screen$/)
+  if (m) return `${deep(m[1]) ?? m[1]} 조건`
+  m = x.match(/^your "(.+)" screen$/)
+  if (m) return `내 "${m[1]}" 조건`
+  return '내 조건'
+}
 // Dictionary first; then the ticker patterns; then "a · b · c" and "Label: a, b" built from translated parts.
 function deep(core) {
   const hit = lookup(core)

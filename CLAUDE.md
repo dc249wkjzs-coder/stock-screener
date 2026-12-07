@@ -142,6 +142,14 @@ FMP Starter API ──► Supabase Edge Function `screener-sync` (run by pg_cron
   only when the price has retraced < 38.2%. `fair.vsHigh` = price vs the highest estimate. The overvalued/undervalued % vs the middle is
   now always shown (`ValueGap` in PlanPanel), marked "Low confidence" when estimates disagree; the call still uses `vsMid` only.
   Glossary `sell-levels`, `fib-extension`.
+- **Glaring-bug fixes** (2026-12-07): stock page badge names the screen ("Misses the Quality compounder screen: Moat"; `screenName()`
+  in Stock.jsx matches the current screen against PRESETS/STRATEGIES/saved presets) and links to the box list; it's separate from the
+  call. Typed share class ≠ listed one (GOOG → GOOGL) shows a note. Unknown symbols get the real reason from `scr_stocks` (dropped
+  from the provider's list / failed download / no figures yet / not covered) via `Missing` in Stock.jsx. **Health check** on Data
+  status (`HealthPanel` in Status.jsx): stocks covered, latest price date, latest fundamentals refresh, 12 large names present with the
+  latest price, lists of failed / no-figures / dropped in 30 days / old price / fundamentals > 14 days. `checks()` compares numbers as
+  displayed (PEG 2 dp, P/E and debt 1 dp, % to 0.1) so a stock never fails on a value shown as passing; `tests/presets-shown.test.js`
+  checks every preset and strategy against the shown numbers.
 - `src/lib/assessment.js` – strengths/weaknesses lines, each a figure vs a fixed threshold.
 - `scripts/calibrate.mjs` – pulls live FMP data for given tickers and prints the verdicts
   (`FMP_API_KEY=... NODE_USE_ENV_PROXY=1 node scripts/calibrate.mjs NVDA FTNT ...`);

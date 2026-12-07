@@ -14,7 +14,7 @@ import { DEMO, supabase } from '@/lib/supabase'
 import { Panel, Badge, Empty } from '@/components/ui'
 import { fx, fp, fn, usd, cap } from '@/components/pillarUi'
 import { marginTier } from '@shared/pillars.js'
-import { checks } from '@shared/criteria.js'
+import { checks, BLANK, PRESETS, STRATEGIES } from '@shared/criteria.js'
 import { MOAT_SOURCES, MOAT_UNVERIFIED_MAX } from '@shared/crossSection.js'
 import { date as fdate } from '@/lib/format'
 
@@ -41,10 +41,13 @@ export default function Stock() {
 
   const waiting = !s && d.pending?.find((p) => p.symbol === symbol?.toUpperCase())
   if (waiting) return <Empty title={`${waiting.symbol} · ${waiting.name || ''}`}>This stock is in the screener, but its financials are still downloading (the first full load of all 2,350+ stocks takes a few hours). Check back later; nothing needs doing on your side.</Empty>
-  if (!s) return <Empty title={`${symbol} isn't in the screener`} action={<Link className="btn" to="/lookup">Look up another stock</Link>}>It may be below $500M market cap, not listed in the US, an ETF under $500M in assets, or its data hasn't loaded yet.</Empty>
+  if (!s) return <Missing symbol={symbol?.toUpperCase()} />
   if (s.kind === 'etf') return <EtfView s={s} />
   const screenChecks = checks(s, d.screen)
   const fits = screenChecks.length ? screenChecks.every((k) => k.ok) : null
+  const screenLabel = screenName(d.screen, d.presets)
+  const failed = screenChecks.filter((k) => !k.ok)
+  const typed = symbol?.toUpperCase()
   const m = detail?.metrics
   const call = verdict(s)
 
@@ -56,6 +59,7 @@ export default function Stock() {
           <h1 className="text-2xl font-semibold tracking-tight flex flex-wrap items-center gap-2">
             {s.symbol} <span className="text-muted font-normal text-lg">{s.name}</span>
           </h1>
+          {typed && typed !== s.symbol && <div className="text-[13px] mt-1 rounded-lg bg-surface-2 px-2.5 py-1 inline-block">{`${typed} is the other share class of ${s.symbol}: same company, different voting rights (the share price can differ too). The data provider lists only ${s.symbol}, so this page shows ${s.symbol}.`}</div>}
           <div className="text-[13px] text-muted mt-1">{s.sector} · {s.industry} · {cap(s.marketCap)}{s.ipoDate ? ` · listed ${s.ipoDate.slice(0, 4)}` : ''}</div>
         </div>
         <div className="text-right">
@@ -64,7 +68,8 @@ export default function Stock() {
           <div className="mt-2 flex flex-wrap justify-end gap-2 items-center">
             {call.call && <a href="#plan" title={call.sub} className={`rounded-full px-3 py-1 text-[13px] font-bold tracking-wide ${CALL_STYLE[call.call].pill}`}>{call.title.toUpperCase()}</a>}
             <PortfolioButton symbol={s.symbol} full />
-            {fits != null && <Badge tone={fits ? 'gain' : 'loss'}>{fits ? 'Matches your screen' : `Misses ${screenChecks.filter((k) => !k.ok).length} of ${screenChecks.length} screen boxes`}</Badge>}
+            {fits != null && <a href="#screen" title="How this stock does on each box of the screen you last set in the Stock finder. Separate from the Buy / Hold / Sell call, which reads price and timing only.">
+              <Badge tone={fits ? 'gain' : 'loss'}>{fits ? `Passes ${screenLabel}` : `Misses ${screenLabel}: ${failed.map((k) => k.label).join(', ')}`}</Badge></a>}
           </div>
         </div>
       </div>
@@ -76,7 +81,7 @@ export default function Stock() {
       <AiPanel s={s} />
 
       <div className="grid gap-5 xl:grid-cols-[1.1fr_1fr]">
-        <ScreenPanel checks={screenChecks} fits={fits} />
+        <div id="screen" className="scroll-mt-28"><ScreenPanel checks={screenChecks} fits={fits} label={screenLabel} /></div>
         <MoatPanel s={s} />
       </div>
 
@@ -274,9 +279,9 @@ function MoatPanel({ s }) {
 }
 
 // How this stock does against each box of the visitor's current screen.
-function ScreenPanel({ checks, fits }) {
+function ScreenPanel({ checks, fits, label }) {
   return (
-    <Panel title="Your screen" subtitle={fits == null ? 'No boxes set yet.' : fits ? 'Passes every box you set.' : 'Misses at least one box you set.'}
+    <Panel title="Your screen" subtitle={fits == null ? 'No boxes set yet.' : `${fits ? 'Passes every box of' : 'Misses at least one box of'} ${label} (the screen last set in the Stock finder). This is separate from the Buy / Hold / Sell call, which reads price and timing only.`}
       action={<Link to="/" className="btn btn-ghost text-[12.5px]">Change</Link>}>
       {checks.length ? (
         <ul className="grid gap-2">
@@ -293,4 +298,31 @@ function ScreenPanel({ checks, fits }) {
       ) : <p className="text-[13.5px] text-muted">Pick what matters to you in the <Link to="/" className="text-accent">Stock finder</Link>, and this panel shows how {`this stock`} measures up, box by box.</p>}
     </Panel>
   )
+}
+
+// Name the screen last set in the Stock finder: a built-in preset or strategy, a saved preset, or "your screen".
+const norm = (c) => JSON.stringify(Object.fromEntries(Object.entries({ ...BLANK, ...c }).map(([k, v]) => [k, Array.isArray(v) ? [...v].sort() : v]).sort()))
+function screenName(screen, saved = []) {
+  const cur = norm(screen)
+  const hit = [...PRESETS, ...STRATEGIES].find((p) => norm(p.c) === cur)
+  if (hit) return `the ${hit.label} screen`
+  const mine = saved.find((p) => norm(p.criteria) === cur)
+  return mine ? `your "${mine.name}" screen` : 'your screen'
+}
+
+// A symbol that isn't loaded: say why, from the database row, instead of a generic guess.
+function Missing({ symbol }) {
+  const [row, setRow] = useState(undefined)
+  useEffect(() => {
+    if (DEMO) { setRow(null); return }
+    supabase.from('scr_stocks').select('symbol,name,active,error,scored_at,market_cap').eq('symbol', symbol).maybeSingle()
+      .then(({ data }) => setRow(data || null), () => setRow(null))
+  }, [symbol])
+  const action = <Link className="btn" to="/lookup">Look up another stock</Link>
+  if (row === undefined) return <div className="text-muted">Loading…</div>
+  if (row && !row.active) return <Empty title={`${symbol} (${row.name || 'unknown'}) has dropped out of the data provider's stock list`} action={action}>
+    {`It was last updated ${row.scored_at ? fdate(row.scored_at.slice(0, 10)) : 'a while ago'}. This usually means it was delisted, merged, fell below $500M, or the provider now lists a different share class. It is listed on Data status.`}</Empty>
+  if (row && row.error) return <Empty title={`${symbol} failed to load`} action={action}>{`The last data download for ${symbol} failed (${String(row.error).slice(0, 160)}). It is listed on Data status and will be retried automatically.`}</Empty>
+  if (row) return <Empty title={`${symbol} is in the stock list but has no figures yet`} action={action}>Its financials haven't been scored yet; this normally fixes itself within an hour. It is listed on Data status.</Empty>
+  return <Empty title={`${symbol} isn't in the screener`} action={action}>The data provider doesn't list it: it may be below $500M market cap, not listed in the US, an ETF under $500M in assets, or the ticker may be mistyped.</Empty>
 }
