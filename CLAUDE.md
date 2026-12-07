@@ -9,7 +9,7 @@ Display and Licensing Agreement. Jameson knows; he doesn't want it public. Don't
 Sister project of Life Ledger (same Supabase project and login). Look: Apple-style theme (2026-11-13): system font
 (SF on Apple devices, Inter elsewhere), #f5f5f7 canvas, white 18px-radius cards, frosted light sidebar (`.glass`), one blue
 accent (#0071e3), pill buttons; all colours are tokens in `src/index.css` (light + dark). Light / Dark / Auto switch
-(`src/components/ThemeSwitch.jsx`, sidebar + phone bar) saved in localStorage `screener.theme`, applied early in index.html. Last updated: 2026-12-07 (English / Korean switch).
+(`src/components/ThemeSwitch.jsx`, sidebar + phone bar) saved in localStorage `screener.theme`, applied early in index.html. Last updated: 2026-12-07 (sell levels, overvalued %).
 See the Life Ledger repo's CLAUDE.md for how to work with Jameson (simple steps, facts not opinions,
 never commit secrets, English).
 
@@ -135,6 +135,13 @@ FMP Starter API ──► Supabase Edge Function `screener-sync` (run by pg_cron
   `dateLocale()`. Switch: `src/components/LangSwitch.jsx` (top right next to the cart, phone bar, and top right of the login page);
   choice in localStorage `screener.lang`. **When adding text to the site, add its Korean to ko.json** (check by switching to 한국어
   and reading `__i18nMissing`). Mark anything that must never be translated with `translate="no"`.
+- **Sell levels and overvalued %** (2026-12-07, site only; `sellLevels(s)` + `FIB_EXTENSIONS` in `shared/valuation.js`, tests
+  `tests/sell.test.js`): chart levels = swing high and Fibonacci extensions 127.2% / 161.8% (swing low + ratio × range); value levels =
+  fair value middle, top of the range, and where the Sell call starts (middle × 1.30). Shown in the Valuation and entry plan above Buy
+  levels (next one up in red, passed ones greyed) and in the chart's level table (+ "Next resistance"); the chart draws the 127.2% line
+  only when the price has retraced < 38.2%. `fair.vsHigh` = price vs the highest estimate. The overvalued/undervalued % vs the middle is
+  now always shown (`ValueGap` in PlanPanel), marked "Low confidence" when estimates disagree; the call still uses `vsMid` only.
+  Glossary `sell-levels`, `fib-extension`.
 - `src/lib/assessment.js` – strengths/weaknesses lines, each a figure vs a fixed threshold.
 - `scripts/calibrate.mjs` – pulls live FMP data for given tickers and prints the verdicts
   (`FMP_API_KEY=... NODE_USE_ENV_PROXY=1 node scripts/calibrate.mjs NVDA FTNT ...`);

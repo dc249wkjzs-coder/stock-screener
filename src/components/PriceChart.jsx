@@ -87,7 +87,9 @@ export default function PriceChart({ prices, fib, symbol }) {
   )
   if (!prices.length) return <div className="h-80 grid place-items-center text-muted text-[13px]">Price history for this stock is still loading. Check back within the hour.</div>
 
-  const fibLevels = fib ? [{ ratio: 0, price: fib.swingHigh.price }, ...fib.levels] : []
+  // Swing high on top; the 127.2% extension (first sell level) too when the price is near the high, so the chart isn't squashed otherwise.
+  const ext = fib && fib.retraced < 0.382 ? [{ ratio: 1.272, price: fib.swingLow.price + 1.272 * fib.range, ext: true }] : []
+  const fibLevels = fib ? [...ext, { ratio: 0, price: fib.swingHigh.price }, ...fib.levels] : []
   // Keep every Fib level visible even if the chosen range doesn't reach it.
   const lo = Math.min(...data.map((d) => d.close), ...(show.fib && !five ? fibLevels.map((l) => l.price) : []))
   const hi = Math.max(...data.map((d) => d.close), ...(show.fib && !five ? fibLevels.map((l) => l.price) : []))
@@ -126,9 +128,9 @@ export default function PriceChart({ prices, fib, symbol }) {
             <Tooltip content={<Tip />} />
             {show.fib && !five && fibLevels.map((l) => (
               <ReferenceLine key={l.ratio} y={l.price}
-                stroke={fib.nextSupport?.ratio === l.ratio ? 'var(--accent)' : 'var(--faint)'}
+                stroke={fib.nextSupport?.ratio === l.ratio ? 'var(--accent)' : l.ext ? 'var(--loss)' : 'var(--faint)'}
                 strokeWidth={fib.nextSupport?.ratio === l.ratio ? 1.6 : 1} strokeDasharray="5 4"
-                label={{ value: `${(l.ratio * 100).toFixed(l.ratio === 0 || l.ratio === 1 ? 0 : 1)}% ${short(l.price)}`, position: 'right', fontSize: 10, fill: fib.nextSupport?.ratio === l.ratio ? 'var(--accent)' : 'var(--muted)' }} />
+                label={{ value: `${l.ratio === 0 ? 'High' : `${(l.ratio * 100).toFixed(l.ratio === 1 ? 0 : 1)}%`} ${short(l.price)}`, position: 'right', fontSize: 10, fill: fib.nextSupport?.ratio === l.ratio ? 'var(--accent)' : l.ext ? 'var(--loss)' : 'var(--muted)' }} />
             ))}
             {MAS.filter((m) => show[m.key]).map((m) => (
               <Line key={m.key} dataKey={m.key} dot={false} stroke={m.color} strokeWidth={1.3} isAnimationActive={false} connectNulls />

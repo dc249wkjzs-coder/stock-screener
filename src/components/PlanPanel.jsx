@@ -1,7 +1,7 @@
 import { Check, X, Minus } from 'lucide-react'
 import { Panel } from './ui'
 import { SETUP, fp, usd } from './pillarUi'
-import { downside, verdict } from '@shared/valuation.js'
+import { downside, verdict, sellLevels } from '@shared/valuation.js'
 import Term from './Term'
 
 const METHOD_TERM = { dcf: 'dcf', histPE: 'pe-5y', pegPE: 'mandate-pe', analyst: 'analyst-target' }
@@ -17,6 +17,7 @@ export default function PlanPanel({ s, guide = null }) {
   const down = downside(s)
   const etf = s.kind === 'etf'
   const v = etf ? null : verdict(s)
+  const sell = sellLevels(s)
   return (
     <Panel title={etf ? 'Entry plan' : 'Valuation and entry plan'} subtitle={etf ? 'Price and timing only: a fund has no single set of earnings to value, so there is no fair value or Buy/Hold/Sell call. Fixed rules, not advice.' : 'Fixed rules applied to the data: a reading of the numbers, not a forecast or advice.'}>
       {!etf && <VerdictBox v={v} />}
@@ -46,10 +47,8 @@ export default function PlanPanel({ s, guide = null }) {
               <RangeBar low={fair.low} mid={fair.mid} high={fair.high} price={s.price} />
               <div className="text-[13.5px] mt-3">
                 Range {usd(fair.low)} – {usd(fair.high)}, middle <b>{usd(fair.mid)}</b>.{' '}
-                {fair.vsMid != null
-                  ? <>The price is <b className={fair.vsMid < 0 ? 'text-gain' : 'text-loss'}>{fp(Math.abs(fair.vsMid), 0)} {fair.vsMid < 0 ? 'below' : 'above'}</b> the middle.</>
-                  : <span className="text-muted">{fair.agreement === 'single' ? 'Only one estimate is usable, so there is no reliable middle to compare the price with.' : 'The estimates disagree too much to say whether the price is cheap or expensive.'}</span>}
               </div>
+              <ValueGap fair={fair} />
               <table className="w-full text-[12.5px] mt-3">
                 <tbody>
                   {fair.methods.map((m) => (
@@ -71,6 +70,7 @@ export default function PlanPanel({ s, guide = null }) {
         </div>}
 
         <div>
+          <SellLevels sell={sell} etf={etf} />
           <div className="label mb-2"><Term id="buy-ladder">Buy levels</Term> (<Term id="fibonacci">Fibonacci</Term> only)</div>
           {st.ladder.length ? (
             <>
@@ -193,5 +193,60 @@ function AgreeBadge({ fair }) {
     <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[12px] font-semibold ${t[1]}`} title="Spread between the highest and lowest estimate, as a share of the middle">
       {t[0]}{fair.spread != null && fair.agreement !== 'single' ? ` · spread ${Math.round(fair.spread * 100)}%` : ''}
     </span>
+  )
+}
+
+// How over- or undervalued the price is: vs the middle and vs the top of the fair value range, always shown;
+// flagged "low confidence" when the estimates disagree (then it doesn't count towards the call).
+function ValueGap({ fair }) {
+  if (fair.gap == null) return null
+  const weak = !(fair.agreement === 'tight' || fair.agreement === 'moderate')
+  const word = (g) => (g > 0 ? 'overvalued' : 'undervalued')
+  const tone = weak ? 'text-fg' : fair.gap > 0 ? 'text-loss' : 'text-gain'
+  return (
+    <div className={`rounded-lg border px-3 py-2 mt-3 ${weak ? 'border-warn/40 bg-warn-soft' : 'border-line bg-surface-2'}`}>
+      <div className="flex flex-wrap items-baseline gap-x-2">
+        <span className={`text-[22px] font-bold num ${tone}`}>{fair.gap > 0 ? '+' : '−'}{fp(Math.abs(fair.gap), 0)}</span>
+        <span className="text-[13.5px] font-semibold">{`${word(fair.gap)} vs the fair value middle`}</span>
+        {weak && <span className="rounded-full bg-warn text-white px-2 py-px text-[11px] font-semibold">Low confidence</span>}
+      </div>
+      {fair.vsHigh != null && fair.agreement !== 'single' && (
+        <div className="text-[13px] mt-0.5">
+          {fair.vsHigh > 0
+            ? <>Price is <b className="text-loss num">{fp(fair.vsHigh, 0)} above</b> even the highest estimate.</>
+            : <>Price is <b className="num">{fp(Math.abs(fair.vsHigh), 0)} below</b> the highest estimate.</>}
+        </div>
+      )}
+      {weak && <div className="text-[12.5px] text-muted mt-1">{fair.agreement === 'single' ? 'Only one estimate is usable, so this is a rough reading and doesn\'t count towards the call.' : 'The estimates disagree a lot, so this is a rough reading and doesn\'t count towards the call.'}</div>}
+    </div>
+  )
+}
+
+// Sell / take-profit reference levels: chart levels (swing high, Fibonacci extensions) and fair value levels.
+function SellLevels({ sell, etf }) {
+  if (!sell) return null
+  return (
+    <div className="mb-5">
+      <div className="label mb-2"><Term id="sell-levels">Sell levels</Term> (reference)</div>
+      <table className="w-full text-[13px]">
+        <thead><tr className="text-muted text-[11px] uppercase tracking-wider"><th className="text-left pb-1">Level</th><th className="text-right pb-1">Price</th><th className="text-right pb-1">vs now</th></tr></thead>
+        <tbody>
+          {[...sell.rows].reverse().map((r) => (
+            <tr key={r.key} title={r.how} className={`border-t border-line/60 ${r.passed ? 'text-faint' : sell.next?.key === r.key ? 'font-semibold text-loss' : ''}`}>
+              <td className="py-1.5">
+                <span className={`mr-1.5 inline-block rounded px-1 text-[10px] font-semibold uppercase tracking-wider align-middle ${r.kind === 'chart' ? 'bg-surface-2 text-muted' : 'bg-accent/10 text-accent'}`}>{r.kind === 'chart' ? 'Chart' : 'Value'}</span>
+                {r.key.startsWith('ext-') ? <Term id="fib-extension">{r.label}</Term> : r.key === 'swing-high' ? <Term id="swing">{r.label}</Term> : r.key === 'sell-call' ? <Term id="verdict">{r.label}</Term> : r.label}
+                {r.passed && <span className="ml-1 text-[11px]">· passed</span>}
+              </td>
+              <td className="py-1.5 num text-right">{usd(r.price)}</td>
+              <td className="py-1.5 num text-right">{r.pct >= 0 ? '+' : ''}{fp(r.pct, 1)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <div className="text-[12px] text-faint mt-2">
+        Places where a rising price often stalls (chart) or looks stretched against its fair value (value). The next one up is in red. {sell.lowConfidence && !etf ? 'Value levels are low confidence: the fair value estimates disagree. ' : ''}Reference levels, not a forecast.
+      </div>
+    </div>
   )
 }

@@ -65,7 +65,39 @@ export function fairValue(s, rules = DEFAULT_RULES) {
     gap,                                                    // price vs the middle, always (for display)
     vsMid: verdict ? gap : null,                            // −0.18 = 18% below the middle; null when the estimates don't agree
     upsideToMid: verdict && s.price ? mid / s.price - 1 : null,
+    vsHigh: s.price ? s.price / high - 1 : null,            // price vs the top of the range (positive = above every estimate)
   };
+}
+
+// Sell / take-profit reference levels above (and around) the price. Two kinds, each labelled:
+//   chart: the swing high and Fibonacci extensions of the last move (swing low + ratio × range): 127.2%, 161.8%
+//   value: the fair value middle, the top of the fair value range, and the price where the call turns to Sell
+//          (middle × 1.30). Marked lowConfidence when the estimates disagree or there is only one.
+// Each row: { kind, key, label, ratio?, price, pct (vs now), passed (price already at/above it) }. Sorted low → high.
+export const FIB_EXTENSIONS = [1.272, 1.618];
+export function sellLevels(s) {
+  const p = s.price, rows = [];
+  if (!p) return null;
+  const f = s.fib;
+  if (f) {
+    const lo = f.swingLow.price, range = f.swingHigh.price - lo;
+    rows.push({ kind: 'chart', key: 'swing-high', label: 'Swing high', ratio: 1, price: f.swingHigh.price, how: `highest close in 52 weeks (${f.swingHigh.date})` });
+    for (const r of FIB_EXTENSIONS) rows.push({ kind: 'chart', key: `ext-${r}`, label: `Fibonacci ${(r * 100).toFixed(1)}%`, ratio: r, price: lo + r * range,
+      how: `${lo.toFixed(2)} + ${r} × ${range.toFixed(2)}` });
+  }
+  const fair = s.kind === 'etf' ? null : s.fair;
+  let lowConfidence = false;
+  if (fair?.mid != null) {
+    lowConfidence = !(fair.agreement === 'tight' || fair.agreement === 'moderate');
+    rows.push({ kind: 'value', key: 'fair-mid', label: 'Fair value middle', price: fair.mid, how: 'median of the estimates' });
+    if (fair.high > fair.mid * 1.001) rows.push({ kind: 'value', key: 'fair-high', label: 'Top of fair value range', price: fair.high, how: 'highest estimate' });
+    rows.push({ kind: 'value', key: 'sell-call', label: 'Sell call starts', price: fair.mid * (1 + VERDICT.sellAbove), how: `middle + ${Math.round(VERDICT.sellAbove * 100)}%` });
+  }
+  if (!rows.length) return null;
+  for (const r of rows) { r.pct = r.price / p - 1; r.passed = p >= r.price; }
+  rows.sort((a, b) => a.price - b.price);
+  const next = rows.find((r) => !r.passed) || null;
+  return { rows, next, lowConfidence };
 }
 
 // Where the data says support sits below the price, and how far this stock has fallen before.
