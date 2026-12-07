@@ -60,6 +60,16 @@ export default function Layout() {
             ))}
           </div>
           <div className="mx-3 my-3 border-t border-line" />
+          <div className="px-3 pb-1.5 text-[11px] font-semibold text-muted">Reference</div>
+          <div className="grid gap-0.5">
+            {REFERENCE.map((n) => (
+              <NavLink key={n.to} to={n.to}
+                className={({ isActive }) => `flex items-center gap-3 rounded-[10px] px-3 py-[7px] text-[13.5px] ${isActive ? 'bg-side-active font-semibold' : 'text-muted hover:text-fg hover:bg-side-active/60'}`}>
+                {({ isActive }) => (<><n.icon size={16} strokeWidth={1.8} className={isActive ? 'text-accent' : ''} />{n.label}</>)}
+              </NavLink>
+            ))}
+          </div>
+          <div className="mx-3 my-3 border-t border-line" />
           <div className="px-3 pb-1.5 text-[11px] font-semibold text-muted">Build a portfolio</div>
           <ol className="relative grid gap-0.5">
             {/* the line joining the three step numbers */}
@@ -80,16 +90,6 @@ export default function Layout() {
               </li>
             ))}
           </ol>
-          <div className="mx-3 my-3 border-t border-line" />
-          <div className="px-3 pb-1.5 text-[11px] font-semibold text-muted">Reference</div>
-          <div className="grid gap-0.5">
-            {REFERENCE.map((n) => (
-              <NavLink key={n.to} to={n.to}
-                className={({ isActive }) => `flex items-center gap-3 rounded-[10px] px-3 py-[7px] text-[13.5px] ${isActive ? 'bg-side-active font-semibold' : 'text-muted hover:text-fg hover:bg-side-active/60'}`}>
-                {({ isActive }) => (<><n.icon size={16} strokeWidth={1.8} className={isActive ? 'text-accent' : ''} />{n.label}</>)}
-              </NavLink>
-            ))}
-          </div>
         </nav>
         <div className="mt-auto px-5 pb-5 text-[12px] text-muted grid gap-2">
           <ThemeSwitch />
@@ -115,14 +115,14 @@ export default function Layout() {
               <NavLink key={n.to} to={n.to} className={({ isActive }) => `shrink-0 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] ${isActive ? 'bg-fg text-bg font-medium' : 'text-fg'}`}><n.icon size={14} />{n.label}</NavLink>
             ))}
             <span aria-hidden className="shrink-0 mx-1 h-5 w-px bg-line" />
+            {REFERENCE.map((n) => (
+              <NavLink key={n.to} to={n.to} className={({ isActive }) => `shrink-0 rounded-full px-3 py-1.5 text-[13px] ${isActive ? 'bg-fg text-bg font-medium' : 'text-muted'}`}>{n.label}</NavLink>
+            ))}
+            <span aria-hidden className="shrink-0 mx-1 h-5 w-px bg-line" />
             {STEPS.map((n, i) => (
               <NavLink key={n.to} to={n.to} end={n.to === '/'} className={({ isActive }) => `shrink-0 inline-flex items-center gap-1.5 rounded-full pl-1.5 pr-3 py-1 text-[13px] ${isActive ? 'bg-fg text-bg font-medium' : 'text-fg'}`}>
                 {({ isActive }) => (<><span className={`w-5 h-5 grid place-items-center rounded-full text-[11px] font-semibold num ${isActive ? 'bg-accent text-accent-fg' : 'text-accent ring-1 ring-accent/40'}`}>{i + 1}</span>{n.label}{n.count && d.portfolio.length > 0 ? ` (${d.portfolio.length})` : ''}</>)}
               </NavLink>
-            ))}
-            <span aria-hidden className="shrink-0 mx-1 h-5 w-px bg-line" />
-            {REFERENCE.map((n) => (
-              <NavLink key={n.to} to={n.to} className={({ isActive }) => `shrink-0 rounded-full px-3 py-1.5 text-[13px] ${isActive ? 'bg-fg text-bg font-medium' : 'text-muted'}`}>{n.label}</NavLink>
             ))}
           </nav>
         </div>
