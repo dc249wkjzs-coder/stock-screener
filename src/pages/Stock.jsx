@@ -9,7 +9,7 @@ import { verdict } from '@shared/valuation.js'
 import { compare } from '@shared/peers.js'
 import Term from '@/components/Term'
 import { CompanyPanel, NewsPanel, AiPanel } from '@/components/CompanyPanels'
-import { useData, canonical } from '@/lib/data'
+import { useData, findSymbol } from '@/lib/data'
 import { DEMO, supabase } from '@/lib/supabase'
 import { Panel, Badge, Empty } from '@/components/ui'
 import { fx, fp, fn, usd, cap } from '@/components/pillarUi'
@@ -24,7 +24,7 @@ const MOAT_TERM = { 'Return on capital': 'roic', 'Return on operating capital': 
 export default function Stock() {
   const { symbol } = useParams()
   const d = useData()
-  const s = d.bySymbol[canonical(symbol)]
+  const s = findSymbol(d.bySymbol, symbol)
   const [detail, setDetail] = useState(null)
 
   useEffect(() => {

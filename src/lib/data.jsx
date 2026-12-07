@@ -7,8 +7,11 @@ import { BLANK } from '@shared/criteria.js'
 import { finalMoat } from '@shared/crossSection.js'
 
 // FMP lists one share class per company; map the other class to it (GOOGL → GOOG).
-export const ALIASES = { GOOGL: 'GOOG', 'BRK.B': 'BRK-B', 'BRK.A': 'BRK-B', 'BRK-A': 'BRK-B' }
+// Other spellings / share classes of the same company. Used only when the typed symbol itself isn't loaded:
+// FMP's list switches between share classes (GOOG was the listed one until Nov 2026, now it's GOOGL).
+export const ALIASES = { GOOGL: 'GOOG', GOOG: 'GOOGL', 'BRK.B': 'BRK-B', 'BRK.A': 'BRK-A', 'BRK-A': 'BRK-B', 'BRK-B': 'BRK-A' }
 export const canonical = (s) => ALIASES[s?.toUpperCase()] || s?.toUpperCase()
+export const findSymbol = (bySymbol, s) => { const u = s?.toUpperCase(); return bySymbol[u] || bySymbol[ALIASES[u]] || null }
 
 const Ctx = createContext(null)
 export const useData = () => useContext(Ctx)

@@ -152,7 +152,9 @@ FMP Starter API ──► Supabase Edge Function `screener-sync` (run by pg_cron
   Next agreed step: rate the stocks that pass the mandate once the full data load finishes; others on request.
 - Foreign companies report EPS/estimates in home currency per ordinary share; `metrics.js` converts with
   fx = price ÷ (FMP trailing P/E × reported EPS) (covers currency and ADR ratio). FMP DCF is dropped for them.
-  Share classes: FMP lists one (GOOG, not GOOGL); `src/lib/data.jsx` ALIASES maps positions to it.
+  Share classes: FMP lists one class and can switch (GOOG until Nov 2026, GOOGL since; GOOG went inactive). `src/lib/data.jsx`
+  `findSymbol` tries the typed symbol first, then its ALIASES partner. Written moat reviews / AI ratings are keyed by symbol: when the
+  listed class switches, copy the rows (done for GOOGL 2026-12-07). Check: reviews/AI rows whose symbol isn't active in scr_stocks.
 - **What if I bought these 1 or 3 years ago?** (button on My portfolio, 1 year / 3 years switch; `src/components/PastPerformance.jsx`, `shared/pastPerformance.js`):
   buy-and-hold of the cart's stocks at their shares from the first week 1 or 3 years back, dividends reinvested, never rebalanced,
   vs SPY; stocks listed later hold cash until their first week. Weekly prices come from `scr_history` via RPC
