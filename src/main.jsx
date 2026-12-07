@@ -17,6 +17,8 @@ import Portfolio from './pages/Portfolio'
 import Prospects from './pages/Prospects'
 import EtfFinder from './pages/EtfFinder'
 import MarketToday from './pages/MarketToday'
+import { initLang } from './lib/i18n'
+import { LangKey } from './components/LangSwitch'
 
 const arrivedToSetPassword = /type=(invite|recovery)/.test(window.location.hash)
 
@@ -42,6 +44,7 @@ function App() {
 
   return (
     <DataProvider>
+      <LangKey>
       <BrowserRouter>
         <Routes>
           <Route element={<Layout />}>
@@ -60,8 +63,9 @@ function App() {
           </Route>
         </Routes>
       </BrowserRouter>
+      </LangKey>
     </DataProvider>
   )
 }
 
-createRoot(document.getElementById('root')).render(<StrictMode><App /></StrictMode>)
+initLang().finally(() => createRoot(document.getElementById('root')).render(<StrictMode><App /></StrictMode>))

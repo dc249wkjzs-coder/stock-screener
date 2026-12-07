@@ -1,3 +1,4 @@
+import { dateLocale } from '@/lib/i18n'
 import { useEffect, useState } from 'react'
 import { ExternalLink, TrendingUp, TrendingDown } from 'lucide-react'
 import { Panel } from './ui'
@@ -50,7 +51,7 @@ export function AiPanel({ s }) {
     </div>
   )
   return (
-    <Panel title="AI impact" subtitle={a ? `Rated by ${a.rated_by} on ${new Date(a.rated_at).toLocaleDateString('en-US', { dateStyle: 'medium' })}. A judgement from what the company does, not a calculation.` : null}>
+    <Panel title="AI impact" subtitle={a ? `Rated by ${a.rated_by} on ${new Date(a.rated_at).toLocaleDateString(dateLocale(), { dateStyle: 'medium' })}. A judgement from what the company does, not a calculation.` : null}>
       {!a ? <p className="text-muted text-[13.5px]">Not rated yet. Ask Claude in chat to rate {s.symbol}.</p> : (
         <>
           {a.summary && <p className="text-[14px] leading-relaxed mb-4">{a.summary}</p>}
@@ -97,7 +98,7 @@ export function NewsPanel({ s }) {
             <span className="num text-[14px]">({q.change >= 0 ? '+' : ''}{usd(q.change)})</span>
           </div>
           <div className="text-[13px] text-muted num">Last {usd(q.price)} · previous close {usd(q.previousClose)} · day range {usd(q.dayLow)}–{usd(q.dayHigh)}</div>
-          <div className="text-[12px] text-faint">{q.time ? `as of ${new Date(q.time).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}` : ''}</div>
+          <div className="text-[12px] text-faint">{q.time ? `as of ${new Date(q.time).toLocaleString(dateLocale(), { dateStyle: 'medium', timeStyle: 'short' })}` : ''}</div>
         </div>
       )}
       {data && (
@@ -120,7 +121,7 @@ function NewsList({ items }) {
           {n.image && <img src={n.image} alt="" loading="lazy" className="w-20 h-14 object-cover rounded-md shrink-0 bg-surface-2" onError={(e) => { e.currentTarget.style.display = 'none' }} />}
           <div className="min-w-0">
             <a href={n.url} target="_blank" rel="noreferrer" className="font-semibold text-[14px] hover:text-accent">{n.title}</a>
-            <div className="text-[12px] text-faint mt-0.5">{n.publisher} · {new Date(Date.parse(n.date.replace(' ', 'T') + '-05:00')).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}</div>
+            <div className="text-[12px] text-faint mt-0.5">{n.publisher} · {new Date(Date.parse(n.date.replace(' ', 'T') + '-05:00')).toLocaleString(dateLocale(), { dateStyle: 'medium', timeStyle: 'short' })}</div>
             {n.summary && <p className="text-[13px] text-muted mt-1 line-clamp-2">{n.summary}</p>}
           </div>
         </li>

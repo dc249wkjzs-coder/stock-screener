@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { ShoppingCart, Minus, Plus, X, ArrowRight } from 'lucide-react'
@@ -100,7 +101,7 @@ export default function StockCart({ dark = false }) {
             <button className="btn btn-primary w-full justify-center" disabled={!n} onClick={checkout}>
               Check out · score my portfolio <ArrowRight size={14} />
             </button>
-            {n > 0 && <button className="mt-2 w-full text-[12px] text-muted hover:text-loss" onClick={() => { if (window.confirm('Empty the stock cart?')) d.clearPortfolio() }}>Empty cart</button>}
+            {n > 0 && <button className="mt-2 w-full text-[12px] text-muted hover:text-loss" onClick={() => { if (window.confirm(t('Empty the stock cart?'))) d.clearPortfolio() }}>Empty cart</button>}
           </div>
         </div>
       )}

@@ -1,3 +1,4 @@
+import { dateLocale } from './i18n'
 export function money(value, currency = 'USD', opts = {}) {
   if (value === null || value === undefined || isNaN(value)) return '—'
   const { compact = false, decimals, sign = false } = opts
@@ -41,7 +42,7 @@ export function date(d, opts = { month: 'short', day: 'numeric', year: 'numeric'
   if (!d) return '—'
   const x = typeof d === 'string' && d.length <= 10 ? new Date(d + 'T00:00:00') : new Date(d)
   if (isNaN(x)) return '—'
-  return x.toLocaleDateString('en-US', opts)
+  return x.toLocaleDateString(dateLocale(), opts)
 }
 
 export function ago(d) {

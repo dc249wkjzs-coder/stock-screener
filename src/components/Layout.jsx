@@ -4,6 +4,7 @@ import { useData } from '@/lib/data'
 import { ago } from '@/lib/format'
 import { supabase } from '@/lib/supabase'
 import StockCart from '@/components/StockCart'
+import LangSwitch from '@/components/LangSwitch'
 import ThemeSwitch, { ThemeButton } from '@/components/ThemeSwitch'
 import BackToTop from '@/components/BackToTop'
 
@@ -104,6 +105,7 @@ export default function Layout() {
             <span className="font-semibold">Screener</span>
             <div className="ml-auto flex items-center gap-2">
               <ThemeButton />
+              <LangSwitch compact />
               <StockCart />
               {!d.demo && <button className="text-[12px] text-muted flex items-center gap-1" onClick={() => supabase.auth.signOut()}><LogOut size={13} /> Sign out</button>}
             </div>
@@ -128,7 +130,7 @@ export default function Layout() {
         {d.demo && <div className="bg-accent-soft text-accent text-[13px] font-medium px-4 py-2 text-center">Demo mode: sample stocks only.</div>}
 
         <div className="hidden lg:flex sticky top-0 z-40 justify-end px-6 pt-4 pointer-events-none">
-          <div className="pointer-events-auto"><StockCart /></div>
+          <div className="pointer-events-auto flex items-center gap-2"><LangSwitch /><StockCart /></div>
         </div>
         <main className="mx-auto max-w-[1440px] py-6 lg:pt-2 lg:pb-8 px-4 lg:px-6">
           {title && <h1 className="text-2xl font-semibold tracking-tight mb-6">{title}</h1>}

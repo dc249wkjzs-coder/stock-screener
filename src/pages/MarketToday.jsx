@@ -1,3 +1,4 @@
+import { dateLocale, getLang } from '@/lib/i18n'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ExternalLink, RefreshCw, ChevronDown, ArrowRight, LayoutGrid, List, X } from 'lucide-react'
@@ -15,14 +16,15 @@ import { verdict } from '@shared/valuation.js'
 import { groupedTreemap } from '@shared/treemap.js'
 
 const REFRESH_MS = 120_000
-const localTime = (iso, withDay) => new Date(iso).toLocaleString('en-US', withDay
+const localTime = (iso, withDay) => new Date(iso).toLocaleString(dateLocale(), withDay
   ? { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }
   : { hour: 'numeric', minute: '2-digit' })
-const nyTime = (iso) => new Date(iso).toLocaleString('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' })
-const dayName = (date) => new Date(`${date}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', timeZone: 'UTC' })
+const nyTime = (iso) => new Date(iso).toLocaleString(dateLocale(), { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' })
+const dayName = (date) => new Date(`${date}T12:00:00Z`).toLocaleDateString(dateLocale(), { weekday: 'long', month: 'short', day: 'numeric', timeZone: 'UTC' })
 const until = (iso) => {
   const m = Math.max(0, Math.round((Date.parse(iso) - Date.now()) / 60000))
-  return m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`
+  const ko = getLang() === 'ko'
+  return m >= 60 ? (ko ? `${Math.floor(m / 60)}시간 ${m % 60}분` : `${Math.floor(m / 60)}h ${m % 60}m`) : (ko ? `${m}분` : `${m}m`)
 }
 const isIndexLike = (q) => q.sym.startsWith('^') || q.sym === 'ESUSD'
 const fmtPrice = (q, v = q.price) => (v == null ? '—' : isIndexLike(q) ? v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : usd(v))
@@ -132,11 +134,21 @@ function Status({ s, session }) {
     after: ['bg-warn', `After hours · closed at ${s.earlyClose ? '1:00pm' : '4:00pm'} New York · opens ${localTime(s.nextOpen, true)} your time`],
     closed: ['bg-faint', `${s.holiday ? `Closed for ${s.holiday}` : s.weekend ? 'Closed for the weekend' : 'Closed overnight'} · opens ${localTime(s.nextOpen, true)} your time${s.nextOpenEarlyClose ? ' (early close at 1:00pm New York that day)' : ''}`],
   }
-  const [dot, text] = map[s.state] || map.closed
+  // Korean: written out here (the sentence is built from times, so the dictionary can't hold it)
+  const ko = getLang() === 'ko' && {
+    open: `미국 시장 개장 중 · 뉴욕 ${nyTime(s.closesAt)} 마감 (내 시간 ${localTime(s.closesAt)}), ${until(s.closesAt)} 남음${s.earlyClose ? ' · 오늘 조기 마감' : ''}`,
+    pre: `프리마켓 · 내 시간 ${localTime(s.nextOpen)} 개장 (뉴욕 오전 9:30), ${until(s.nextOpen)} 남음`,
+    after: `애프터마켓 · 뉴욕 ${s.earlyClose ? '오후 1:00' : '오후 4:00'} 마감 · 내 시간 ${localTime(s.nextOpen, true)} 개장`,
+    closed: `${s.holiday ? `휴장 (${s.holiday})` : s.weekend ? '주말 휴장' : '장 마감 (야간)'} · 내 시간 ${localTime(s.nextOpen, true)} 개장${s.nextOpenEarlyClose ? ' (그날 뉴욕 오후 1:00 조기 마감)' : ''}`,
+  }
+  const [dot, en] = map[s.state] || map.closed
+  const text = ko ? (ko[s.state] || ko.closed) : en
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px]">
-      <span className="inline-flex items-center gap-2 rounded-full bg-surface border border-line px-3 py-1.5 font-medium"><span className={`w-2 h-2 rounded-full ${dot} ${s.state === 'open' ? 'animate-pulse' : ''}`} />{text}</span>
-      {s.state !== 'open' && <span className="text-muted">Moves are for the last session, {dayName(session)}.</span>}
+      <span className="inline-flex items-center gap-2 rounded-full bg-surface border border-line px-3 py-1.5 font-medium"><span className={`w-2 h-2 rounded-full ${dot} ${s.state === 'open' ? 'animate-pulse' : ''}`} /><span translate={ko ? 'no' : undefined}>{text}</span></span>
+      {s.state !== 'open' && (ko
+        ? <span className="text-muted" translate="no">등락은 마지막 거래일 기준입니다: {dayName(session)}.</span>
+        : <span className="text-muted">Moves are for the last session, {dayName(session)}.</span>)}
       <Term id="market-hours">Market hours</Term>
     </div>
   )
@@ -361,7 +373,7 @@ function ListView({ items, onPick }) {
   )
 }
 
-const fmtDay = (d) => (d ? new Date(d.length <= 10 ? `${d}T12:00:00Z` : d).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: d.length <= 10 ? 'UTC' : undefined }) : '—')
+const fmtDay = (d) => (d ? new Date(d.length <= 10 ? `${d}T12:00:00Z` : d).toLocaleDateString(dateLocale(), { weekday: 'short', month: 'short', day: 'numeric', timeZone: d.length <= 10 ? 'UTC' : undefined }) : '—')
 const money = (v) => (v == null ? '—' : v >= 1e9 ? `$${(v / 1e9).toFixed(2)}B` : v >= 1e6 ? `$${(v / 1e6).toFixed(1)}M` : `$${Math.round(v / 1e3)}K`)
 function BeatMiss({ a, e }) {
   if (a == null || e == null) return null
@@ -409,7 +421,7 @@ function ThisWeek({ cal, d, onPick }) {
         <table className="w-full text-[13px]"><thead><tr className="text-[11px] text-faint"><th className="text-left font-normal">Your time</th><th className="text-left font-normal">Release</th><th className="text-right font-normal">Actual</th><th className="text-right font-normal">Expected</th><th className="text-right font-normal hidden sm:table-cell">Previous</th></tr></thead><tbody>
           {days[day].filter((e) => more || e.impact === 'High').map((e, i) => (
             <tr key={i} className="border-t border-line/60">
-              <td className="py-1.5 whitespace-nowrap text-muted pr-2">{new Date(e.at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}</td>
+              <td className="py-1.5 whitespace-nowrap text-muted pr-2">{new Date(e.at).toLocaleTimeString(dateLocale(), { hour: 'numeric', minute: '2-digit' })}</td>
               <td className="py-1.5"><span className={`inline-block w-1.5 h-1.5 rounded-full mr-1.5 align-middle ${e.impact === 'High' ? 'bg-loss' : 'bg-warn'}`} />{e.event}</td>
               <td className="py-1.5 text-right num font-semibold">{e.actual ?? '—'}{e.actual != null ? e.unit : ''}</td>
               <td className="py-1.5 text-right num text-muted">{e.estimate ?? '—'}{e.estimate != null ? e.unit : ''}</td>

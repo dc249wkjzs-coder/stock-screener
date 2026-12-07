@@ -1,3 +1,4 @@
+import { dateLocale } from '@/lib/i18n'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Legend } from 'recharts'
@@ -8,8 +9,8 @@ import { fp } from '@/components/pillarUi'
 import { pastPerformance } from '@shared/pastPerformance.js'
 
 const money = (v) => `$${Math.round(v).toLocaleString('en-US')}`
-const fmtDate = (d) => new Date(d + 'T00:00:00Z').toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' })
-const fmtDay = (d) => new Date(d + 'T00:00:00Z').toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
+const fmtDate = (d) => new Date(d + 'T00:00:00Z').toLocaleDateString(dateLocale(), { month: 'short', year: 'numeric', timeZone: 'UTC' })
+const fmtDay = (d) => new Date(d + 'T00:00:00Z').toLocaleDateString(dateLocale(), { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
 const sign = (v) => (v > 0 ? '+' : '')
 
 async function loadHistories(symbols) {

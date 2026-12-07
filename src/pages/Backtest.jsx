@@ -1,3 +1,4 @@
+import { dateLocale } from '@/lib/i18n'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, TriangleAlert } from 'lucide-react'
@@ -15,7 +16,7 @@ const LINES = [
   { key: 'spy', name: 'S&P 500 (SPY)', color: 'var(--c-stocks, #3b82f6)' },
   { key: 'all', name: 'All screener stocks', color: 'var(--faint)' },
 ]
-const fmtDate = (d) => new Date(d + 'T00:00:00Z').toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' })
+const fmtDate = (d) => new Date(d + 'T00:00:00Z').toLocaleDateString(dateLocale(), { month: 'short', year: 'numeric', timeZone: 'UTC' })
 
 export default function Backtest() {
   const d = useData()

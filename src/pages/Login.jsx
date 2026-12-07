@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { supabase } from '@/lib/supabase'
+import LangSwitch from '@/components/LangSwitch'
+import { t } from '@/lib/i18n'
 
 export default function Login({ mode: initialMode = 'signin', onDone }) {
   const [mode, setMode] = useState(initialMode) // signin | forgot | setpw
@@ -26,14 +28,15 @@ export default function Login({ mode: initialMode = 'signin', onDone }) {
         onDone?.()
       }
     } catch (err) {
-      setMsg({ ok: false, text: err.message })
+      setMsg({ ok: false, text: t(err.message) })
     } finally {
       setBusy(false)
     }
   }
 
   return (
-    <div className="min-h-screen grid place-items-center bg-bg px-4">
+    <div className="min-h-screen grid place-items-center bg-bg px-4 relative">
+      <LangSwitch className="absolute top-4 right-4" />
       <form onSubmit={submit} className="card w-full max-w-sm p-6 grid gap-4">
         <div>
           <div className="text-2xl font-semibold tracking-tight">Screener</div>

@@ -9,7 +9,7 @@ Display and Licensing Agreement. Jameson knows; he doesn't want it public. Don't
 Sister project of Life Ledger (same Supabase project and login). Look: Apple-style theme (2026-11-13): system font
 (SF on Apple devices, Inter elsewhere), #f5f5f7 canvas, white 18px-radius cards, frosted light sidebar (`.glass`), one blue
 accent (#0071e3), pill buttons; all colours are tokens in `src/index.css` (light + dark). Light / Dark / Auto switch
-(`src/components/ThemeSwitch.jsx`, sidebar + phone bar) saved in localStorage `screener.theme`, applied early in index.html. Last updated: 2026-11-25 (Market today).
+(`src/components/ThemeSwitch.jsx`, sidebar + phone bar) saved in localStorage `screener.theme`, applied early in index.html. Last updated: 2026-12-07 (English / Korean switch).
 See the Life Ledger repo's CLAUDE.md for how to work with Jameson (simple steps, facts not opinions,
 never commit secrets, English).
 
@@ -126,6 +126,15 @@ FMP Starter API ──► Supabase Edge Function `screener-sync` (run by pg_cron
   copper, Nasdaq/Dow/Russell futures, 10-yr yield (^TNX), dollar index → ETF stand-ins USO, UNG, CPER, TLT, UUP (marked "via").
   Holidays: `NYSE_HOLIDAYS`/`EARLY_CLOSE` in shared/market.js (FMP's list lacked Thanksgiving): **extend for 2028**.
   Deploy: files `index.ts` + `lib/market.js` (`scripts/sync-function-lib.sh` copies it). Demo mode reads `public/market-sample.json` if present.
+- **English / Korean switch** (2026-12-07): `src/lib/i18n.js` + `src/lib/i18n/ko.json` (~1,900 entries, English template → Korean,
+  numbers become {0},{1}…). A MutationObserver swaps page text and title/placeholder/aria-label when Korean is on; nothing in the
+  components is wrapped. Lookup order: exact → number template → PATTERNS in i18n.js (ticker labels, "Zoom into …", portfolio lines
+  with tickers, company card line) → "a · b" and "Label: a, b" built from translated parts. Untranslated text stays English and is
+  listed in `window.__i18nMissing` (console). Tickers, company names, descriptions and news stay English. Strings built in code
+  (confirm boxes, Login errors) use `t()`; the Market today status line is written in Korean in `Status` (MarketToday.jsx). Dates use
+  `dateLocale()`. Switch: `src/components/LangSwitch.jsx` (top right next to the cart, phone bar, and top right of the login page);
+  choice in localStorage `screener.lang`. **When adding text to the site, add its Korean to ko.json** (check by switching to 한국어
+  and reading `__i18nMissing`). Mark anything that must never be translated with `translate="no"`.
 - `src/lib/assessment.js` – strengths/weaknesses lines, each a figure vs a fixed threshold.
 - `scripts/calibrate.mjs` – pulls live FMP data for given tickers and prints the verdicts
   (`FMP_API_KEY=... NODE_USE_ENV_PROXY=1 node scripts/calibrate.mjs NVDA FTNT ...`);
